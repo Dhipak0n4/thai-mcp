@@ -1,7 +1,7 @@
 {
   "name": "thai-mcp",
-  "version": "0.1.0",
-  "description": "MCP server that lets AI agents use Thai systems safely: ID validation, baht text, Thai dates, PromptPay QR payloads.",
+  "version": "0.2.0",
+  "description": "MCP server for Thai ID, baht text, dates, PromptPay QR payloads, addresses and holidays. Offline, read-only.",
   "license": "MIT",
   "mcpName": "io.github.Dhipak0n4/thai-mcp",
   "type": "module",

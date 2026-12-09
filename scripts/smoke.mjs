@@ -25,6 +25,11 @@ const client = new Client({ name: "thai-mcp-smoke", version: "0.0.0" });
 let failed = false;
 try {
   await client.connect(transport);
+  const version = client.getServerVersion()?.version;
+  if (version !== "0.2.0") {
+    console.error(`smoke: unexpected server version: ${version}`);
+    failed = true;
+  }
   const names = (await client.listTools()).tools.map((t) => t.name).sort();
   if (JSON.stringify(names) !== JSON.stringify([...EXPECTED].sort())) {
     console.error(`smoke: unexpected tool list: ${names.join(", ")}`);

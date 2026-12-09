@@ -2,7 +2,21 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { createServer, selectConnectors } from "./server.js";
+import { readFileSync } from "node:fs";
+import { createServer, selectConnectors, VERSION } from "./server.js";
+
+test("VERSION is 0.2.0 and matches package.json, package-lock.json and server.json", () => {
+  const read = (f: string) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), "utf8"));
+  const pkg = read("package.json");
+  const lock = read("package-lock.json");
+  const srv = read("server.json");
+  assert.equal(VERSION, "0.2.0");
+  assert.equal(pkg.version, VERSION);
+  assert.equal(lock.version, VERSION);
+  assert.equal(lock.packages[""].version, VERSION);
+  assert.equal(srv.version, VERSION);
+  for (const p of srv.packages) assert.equal(p.version, VERSION);
+});
 
 async function connect(allowlist?: string) {
   const server = createServer(allowlist);
