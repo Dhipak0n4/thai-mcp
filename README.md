@@ -8,6 +8,7 @@ An [MCP](https://modelcontextprotocol.io) server that lets Claude, ChatGPT, Curs
 handle Thai data correctly instead of guessing.
 
 [![CI](https://github.com/Dhipak0n4/thai-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Dhipak0n4/thai-mcp/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/thai-mcp)](https://www.npmjs.com/package/thai-mcp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![12 tools](https://img.shields.io/badge/tools-12-8A2BE2)
@@ -178,7 +179,7 @@ Requires Node.js 20+.
 }
 ```
 
-> **Not on npm yet.** Until it is, build from source and point the config at the built file:
+> **From source instead of npm:** build it and point the config at the built file:
 >
 > ```bash
 > git clone https://github.com/Dhipak0n4/thai-mcp.git

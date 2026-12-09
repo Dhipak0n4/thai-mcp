@@ -8,6 +8,7 @@
 จัดการข้อมูลแบบไทยได้ถูกต้อง แทนการเดา
 
 [![CI](https://github.com/Dhipak0n4/thai-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Dhipak0n4/thai-mcp/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/thai-mcp)](https://www.npmjs.com/package/thai-mcp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![12 tools](https://img.shields.io/badge/tools-12-8A2BE2)
@@ -176,7 +177,7 @@ AI เก่งหลายเรื่อง แต่เรื่องเฉ�
 }
 ```
 
-> **ยังไม่ได้ขึ้น npm** ระหว่างนี้ให้ build จากซอร์สแล้วชี้ config ไปที่ไฟล์ที่ build แล้ว:
+> **ถ้าจะรันจากซอร์สแทน npm** ให้ build แล้วชี้ config ไปที่ไฟล์ที่ build แล้ว:
 >
 > ```bash
 > git clone https://github.com/Dhipak0n4/thai-mcp.git

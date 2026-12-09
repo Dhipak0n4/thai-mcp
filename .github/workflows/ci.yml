@@ -50,4 +50,12 @@ jobs:
       - run: npm install -g npm@11
       - run: npm ci --ignore-scripts
       - run: npm test
-      - run: npm publish --access public
+      # A version published by hand (the first release) is skipped instead of failing the job.
+      - name: Publish unless this version is already on npm
+        run: |
+          V=$(node -p "require('./package.json').version")
+          if npm view "thai-mcp@$V" version >/dev/null 2>&1; then
+            echo "thai-mcp@$V is already on npm; nothing to publish"
+          else
+            npm publish --access public
+          fi
