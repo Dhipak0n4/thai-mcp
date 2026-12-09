@@ -15,7 +15,8 @@ export function yearNotCovered(coveredYears: readonly number[]): ThaiMcpError {
   const list = coveredYears.length > 0 ? coveredYears.join(", ") : "none";
   return new ThaiMcpError(
     "YEAR_NOT_COVERED",
-    `ยังไม่มีประกาศวันหยุดอย่างเป็นทางการของปีและปฏิทินนี้ในข้อมูล (ปี ค.ศ. ที่มีข้อมูล: ${list})`,
-    `No official holiday announcement for this year and calendar in the bundled data (covered CE years: ${list})`,
+    `ยังไม่มีประกาศวันหยุดอย่างเป็นทางการของปีและปฏิทินนี้ในข้อมูล (ปี ค.ศ. ที่มีข้อมูล: ${list}) ถ้าต้องการวันหยุดธนาคาร ให้ใช้ calendar: "bank"`,
+    `No official holiday announcement for this year and calendar in the bundled data (covered CE years: ${list}). ` +
+      `Try calendar: "bank" if bank holidays are what you need.`,
   );
 }

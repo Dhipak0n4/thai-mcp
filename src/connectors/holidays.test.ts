@@ -186,3 +186,17 @@ test("holidays: BotApiProvider is a stub that never leaks its token", () => {
     else process.env.BOT_API_TOKEN = prev;
   }
 });
+
+test("YEAR_NOT_COVERED suggests the bank calendar", () => {
+  assert.throws(
+    () => nextBusinessDay(real, "2026-12-30", 2, "government"),
+    (e: unknown) => {
+      assert.ok(e instanceof ThaiMcpError);
+      assert.equal(e.code, "YEAR_NOT_COVERED");
+      assert.ok(e.en.includes('calendar: "bank"'), e.en);
+      assert.ok(e.th.includes('calendar: "bank"'), e.th);
+      assert.ok(!e.message.includes("2026-12-30") && !e.th.includes("2026-12-30"));
+      return true;
+    },
+  );
+});
