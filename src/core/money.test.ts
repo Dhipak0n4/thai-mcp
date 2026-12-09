@@ -44,3 +44,11 @@ test("todayBangkok uses UTC+7", () => {
   assert.equal(todayBangkok(new Date("2026-12-09T18:30:00Z")), "2026-12-10");
   assert.equal(todayBangkok(new Date("2026-12-09T16:59:59Z")), "2026-12-09");
 });
+
+test("toSatang accepts commas only as thousands separators", () => {
+  assert.equal(toSatang("1,000,000.00", MAX), 100000000n);
+  assert.equal(toSatang("999,999", MAX), 99999900n);
+  for (const bad of ["12,50", "1,2,3", "1,25.50", ",100", "100,", "1,0000"]) {
+    assert.throws(() => toSatang(bad, MAX), invalid, bad);
+  }
+});

@@ -1,11 +1,12 @@
 /** Money as integer satang (bigint). No floating point touches an amount. */
 import { ThaiMcpError } from "./errors.js";
 
-const AMOUNT = /^(\d+)(?:\.(\d{1,2}))?$/;
+/** Digits, or digits grouped by commas in threes ("1,250"), then up to 2 decimals. "12,50" is rejected, not read as 1250. */
+const AMOUNT = /^(\d+|\d{1,3}(?:,\d{3})+)(?:\.(\d{1,2}))?$/;
 
-/** Parse "1,250.50" into 125050n. Commas and outer spaces allowed; Arabic digits only; at most 2 decimals. */
+/** Parse "1,250.50" into 125050n. Thousands commas and outer spaces allowed; Arabic digits only; at most 2 decimals. */
 export function toSatang(amount: string, max: bigint): bigint {
-  const m = AMOUNT.exec(amount.trim().replace(/,/g, ""));
+  const m = AMOUNT.exec(amount.trim());
   if (!m) {
     throw new ThaiMcpError(
       "INVALID_AMOUNT",
@@ -13,7 +14,7 @@ export function toSatang(amount: string, max: bigint): bigint {
       "Amount must be Arabic digits with at most 2 decimals, e.g. 1250.50",
     );
   }
-  const satang = BigInt(m[1]!) * 100n + BigInt((m[2] ?? "").padEnd(2, "0"));
+  const satang = BigInt(m[1]!.replace(/,/g, "")) * 100n + BigInt((m[2] ?? "").padEnd(2, "0"));
   if (satang > max) {
     throw new ThaiMcpError("INVALID_AMOUNT", "จำนวนเงินเกินกว่าที่รองรับ", "Amount is above the supported maximum");
   }
