@@ -4,6 +4,14 @@
   "description": "MCP server for Thai ID, baht text, dates, PromptPay QR payloads, addresses and holidays. Offline, read-only.",
   "license": "MIT",
   "mcpName": "io.github.Dhipak0n4/thai-mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dhipak0n4/thai-mcp.git"
+  },
+  "homepage": "https://github.com/Dhipak0n4/thai-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/Dhipak0n4/thai-mcp/issues"
+  },
   "type": "module",
   "bin": {
     "thai-mcp": "dist/index.js"
