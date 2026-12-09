@@ -10,7 +10,8 @@
 [![CI](https://github.com/Dhipak0n4/thai-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Dhipak0n4/thai-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
-![10 tools](https://img.shields.io/badge/tools-10-8A2BE2)
+![12 tools](https://img.shields.io/badge/tools-12-8A2BE2)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Dhipak0n4/thai-mcp/badge)](https://scorecard.dev/viewer/?uri=github.com/Dhipak0n4/thai-mcp)
 ![Offline](https://img.shields.io/badge/network-offline-success)
 
 [English](README.md) · **ภาษาไทย**
@@ -45,6 +46,8 @@ AI เก่งหลายเรื่อง แต่เรื่องเฉ�
 | `thai-holidays` | `th_is_holiday` | วันนี้เป็นวันหยุดสุดสัปดาห์ วันหยุด หรือวันทำการ ตามปฏิทิน `government` (ราชการ) หรือ `bank` (ธนาคาร) |
 | `thai-holidays` | `th_list_holidays` | วันหยุดทั้งปี พร้อมแหล่งที่มาและจำนวนวันที่ยังไม่ยืนยัน |
 | `thai-holidays` | `th_next_business_day` | วันทำการที่ N นับจากวันที่ให้ พร้อมวันที่ข้ามไป |
+| `thai-tax` | `th_vat` | แยกยอดก่อน VAT, VAT และยอดรวม ที่อัตรา 7% ตามวันที่ (ราคารวมหรือไม่รวม VAT) |
+| `thai-tax` | `th_withholding_tax` | ภาษีหัก ณ ที่จ่ายที่บริษัทต้องหัก ตามประเภทเงินได้และประเภทผู้รับ รวมอัตรา e-WHT |
 
 ## ตัวอย่าง
 
@@ -136,6 +139,25 @@ AI เก่งหลายเรื่อง แต่เรื่องเฉ�
   "relied_on_unverified": false, "data_as_of": "2026-12-09" }
 ```
 
+**`th_vat`** `{ "amount": "1070.00", "mode": "inclusive", "date": "2026-12-09" }`
+
+```json
+{ "net": "1000.00", "vat": "70.00", "gross": "1070.00", "rate": "7", "rate_valid_to": "2027-09-30",
+  "source": { "title": "พระราชกฤษฎีกาฯ ว่าด้วยการลดอัตราภาษีมูลค่าเพิ่ม ฉบับที่ 807 พ.ศ. 2569 (ขยายถึง 30 ก.ย. 2570)",
+              "url": "https://www.rd.go.th/fileadmin/user_upload/kormor/newlaw/dc807.pdf", "issued": "unknown (B.E. 2569; …)" },
+  "data_as_of": "2026-12-09", "rounding": "half up to the satang" }
+```
+
+**`th_withholding_tax`** `{ "amount": "10000.00", "category": "service", "payee": "juristic", "date": "2026-12-09" }`
+
+```json
+{ "rate": "3", "tax": "300.00", "net_payable": "9700.00",
+  "category_th": "ค่าจ้างทำของ / ค่าบริการ", "category_en": "Contract work / services",
+  "source": { "title": "คำสั่งกรมสรรพากร ที่ ท.ป.4/2528 (แก้ไขเพิ่มเติมถึง ท.ป.371/2569)", "url": "https://www.rd.go.th/3479.html", … },
+  "rate_valid_to": null, "data_as_of": "2026-12-09",
+  "note": "Rate for the category you chose. Choosing the category is your decision; this is not tax advice. / …" }
+```
+
 ดูตัวอย่างผู้ช่วยร้านค้าออนไลน์ที่ใช้เครื่องมือหลายตัวร่วมกันใน [examples/shop-assistant.md](examples/shop-assistant.md)
 
 ## ติดตั้ง
@@ -148,7 +170,7 @@ AI เก่งหลายเรื่อง แต่เรื่องเฉ�
     "thai": {
       "command": "npx",
       "args": ["-y", "thai-mcp"],
-      "env": { "THAI_MCP_CONNECTORS": "thai-id-utils,promptpay-qr,thai-address,thai-holidays" }
+      "env": { "THAI_MCP_CONNECTORS": "thai-id-utils,promptpay-qr,thai-address,thai-holidays,thai-tax" }
     }
   }
 }
@@ -163,7 +185,7 @@ AI เก่งหลายเรื่อง แต่เรื่องเฉ�
 >
 > แล้วใช้ `"command": "node", "args": ["/path/เต็ม/ไปที่/thai-mcp/dist/index.js"]`
 
-`THAI_MCP_CONNECTORS` ใส่หรือไม่ใส่ก็ได้ ถ้าไม่ใส่จะเปิดทั้ง 4 connector ถ้าใส่ชื่อที่ไม่รู้จัก server จะหยุดพร้อมแจ้ง error
+`THAI_MCP_CONNECTORS` ใส่หรือไม่ใส่ก็ได้ ถ้าไม่ใส่จะเปิดทั้ง 5 connector ถ้าใส่ชื่อที่ไม่รู้จัก server จะหยุดพร้อมแจ้ง error
 พิมพ์ผิดจึงไม่ทำให้ปิดทุกตัวโดยไม่รู้ตัว
 
 ## ข้อมูลและการให้เครดิต
@@ -187,6 +209,16 @@ AI เก่งหลายเรื่อง แต่เรื่องเฉ�
 - ปี/ปฏิทินที่ไม่มีข้อมูลจะได้ error `YEAR_NOT_COVERED` แทนการเดา
 - ปฏิทินค่าเริ่มต้นคือ `government`
 
+**ภาษี** อัตราคัดลอกด้วยมือจากเอกสารของกรมสรรพากร และทุกคำตอบส่ง `source` กลับมา:
+VAT จากพระราชกฤษฎีกาว่าด้วยการลดอัตราภาษีมูลค่าเพิ่มที่ [rd.go.th/1603.html](https://www.rd.go.th/1603.html)
+(ฉบับที่ 790, 799, 807: 7% ตั้งแต่ 2024-10-01 ถึง 2027-09-30) ภาษีหัก ณ ที่จ่ายจากคำสั่ง ท.ป.4/2528 แก้ไขถึง
+ท.ป.371/2569 ([rd.go.th/3479.html](https://www.rd.go.th/3479.html)) สำหรับการจ่ายตั้งแต่ 2026-01-01
+
+- `rate_valid_to` คือวันสุดท้ายที่รู้ว่าอัตรานี้ใช้ วันที่อยู่นอกข้อมูลจะได้ error `RATE_NOT_COVERED` ไม่เดาอัตรา
+- คำนวณเงินเป็นสตางค์จำนวนเต็ม ปัดเศษครึ่งขึ้น ไม่ใช้ทศนิยมลอยตัว
+- ภาษีหัก ณ ที่จ่ายครอบคลุมกรณีบริษัทหรือนิติบุคคลจ่ายให้บุคคลธรรมดาหรือบริษัทในไทย การเลือกประเภทเงินได้เป็นการตัดสินใจของผู้ใช้
+  เป็นการคำนวณจากอัตราที่ประกาศ ไม่ใช่คำแนะนำทางภาษี
+
 ## ความปลอดภัย
 
 - ไม่มีการเชื่อมต่อเครือข่ายขณะทำงาน
@@ -194,6 +226,8 @@ AI เก่งหลายเรื่อง แต่เรื่องเฉ�
 - ไม่คืนเลขบัตรเต็ม และข้อความ error ไม่สะท้อนข้อมูลที่ป้อน
 - เลข 13 หลักต้องผ่านหลักตรวจสอบ ป้องกันพิมพ์ผิดแล้วเงินไปผิดคน
 - ข้อความที่ป้อนทุกช่องมีความยาวจำกัด
+- ข้อความจากลูกค้า (บ้านเลขที่ ถนน ฯลฯ) ถูกล้างอักขระควบคุม bidi และ zero-width ก่อนส่งคืน
+- GitHub Actions ปักหมุดด้วย SHA ตรวจด้วย CodeQL และ OpenSSF Scorecard และเผยแพร่ npm ผ่าน OIDC พร้อม provenance
 
 รายละเอียดใน [SECURITY.md](SECURITY.md) — แจ้งช่องโหว่แบบส่วนตัว อย่าเปิด issue สาธารณะ
 
@@ -201,8 +235,8 @@ AI เก่งหลายเรื่อง แต่เรื่องเฉ�
 
 ```bash
 npm ci
-npm test            # build + 74 tests รวมชุดทดสอบ PromptPay อ้างอิง และ fuzz 100,000 ค่า
-npm run smoke       # เปิด server จริงผ่าน stdio แล้วเรียกครบ 10 เครื่องมือ
+npm test            # build + 105 tests รวมชุดทดสอบ PromptPay อ้างอิง และ fuzz 100,000 ค่า
+npm run smoke       # เปิด server จริงผ่าน stdio แล้วเรียกครบ 12 เครื่องมือ
 npm run check-pack  # ตรวจไฟล์ที่จะอยู่ในแพ็กเกจ npm
 npm run audit       # ตรวจช่องโหว่ของ dependency ที่ใช้ตอนรัน
 ```

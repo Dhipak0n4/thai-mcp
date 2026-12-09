@@ -1,7 +1,7 @@
 # Example: online-shop assistant
 
 An assistant for a small Thai online shop that takes an order, checks the delivery address, asks for payment by
-PromptPay and promises a ship date. Every tool result below is real output from thai-mcp v0.2.0 (lists shortened
+PromptPay and promises a ship date. Every tool result below is real output from thai-mcp v0.3.0 (lists shortened
 with `…`). The shop's PromptPay number `0812345678` is a sample.
 
 ## System prompt
@@ -18,6 +18,7 @@ Address
 
 Payment
 - Build the payment request with th_promptpay_payload, target 0812345678, amount = order total.
+- Prices include VAT. For the receipt, call th_vat with mode "inclusive" and the order date, and show net and VAT.
 - Before sharing the QR, state the payee ("ร้านตัวอย่าง, พร้อมเพย์ 081-xxx-5678") and the amount in digits
   and in words (th_baht_text). The QR only requests money; never say it has been paid until the shop confirms.
 
@@ -70,6 +71,14 @@ The order is placed on 30 December 2026 (2026-12-30). Total: 1,250.50 THB.
 
 ```json
 { "text": "หนึ่งพันสองร้อยห้าสิบบาทห้าสิบสตางค์" }
+```
+
+**Assistant → `th_vat`** `{ "amount": "1250.50", "mode": "inclusive", "date": "2026-12-30" }`
+
+```json
+{ "net": "1168.69", "vat": "81.81", "gross": "1250.50", "rate": "7", "rate_valid_to": "2027-09-30",
+  "source": { "title": "พระราชกฤษฎีกาฯ ว่าด้วยการลดอัตราภาษีมูลค่าเพิ่ม ฉบับที่ 807 พ.ศ. 2569 (ขยายถึง 30 ก.ย. 2570)", … },
+  "data_as_of": "2026-12-09", "rounding": "half up to the satang" }
 ```
 
 **Assistant → `th_promptpay_payload`** `{ "target": "0812345678", "amount": "1250.50" }`

@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Dhipak0n4/thai-mcp",
   "title": "Thai MCP",
-  "description": "Thai ID, baht text, dates, PromptPay QR, addresses and holidays. Offline, read-only.",
+  "description": "Thai ID, baht text, dates, PromptPay QR, addresses, holidays, VAT and WHT. Offline, read-only.",
   "repository": {
     "url": "https://github.com/Dhipak0n4/thai-mcp",
     "source": "github"

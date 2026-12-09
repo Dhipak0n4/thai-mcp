@@ -10,7 +10,8 @@ handle Thai data correctly instead of guessing.
 [![CI](https://github.com/Dhipak0n4/thai-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Dhipak0n4/thai-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
-![10 tools](https://img.shields.io/badge/tools-10-8A2BE2)
+![12 tools](https://img.shields.io/badge/tools-12-8A2BE2)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Dhipak0n4/thai-mcp/badge)](https://scorecard.dev/viewer/?uri=github.com/Dhipak0n4/thai-mcp)
 ![Offline](https://img.shields.io/badge/network-offline-success)
 
 **English** · [ภาษาไทย](README.th.md)
@@ -46,10 +47,12 @@ holiday. thai-mcp gives the agent tools that answer these exactly.
 | `thai-holidays` | `th_is_holiday` | Weekend, holiday or business day in the `government` or `bank` calendar |
 | `thai-holidays` | `th_list_holidays` | A year's holidays with sources and the count of unverified days |
 | `thai-holidays` | `th_next_business_day` | N-th business day after a date, listing the skipped days |
+| `thai-tax` | `th_vat` | Net, VAT and gross at the 7 % rate in force on a date (exclusive or inclusive amounts) |
+| `thai-tax` | `th_withholding_tax` | Withholding tax a company deducts, by payment category and payee type, with the e-WHT rate |
 
 ## Examples
 
-Real outputs from v0.2.0 (long lists shortened with `…`).
+Real outputs from v0.3.0 (long lists shortened with `…`).
 
 **`th_validate_id`** `{ "id": "1101700207030" }`
 
@@ -138,6 +141,25 @@ not checked against any list.
   "relied_on_unverified": false, "data_as_of": "2026-12-09" }
 ```
 
+**`th_vat`** `{ "amount": "1070.00", "mode": "inclusive", "date": "2026-12-09" }`
+
+```json
+{ "net": "1000.00", "vat": "70.00", "gross": "1070.00", "rate": "7", "rate_valid_to": "2027-09-30",
+  "source": { "title": "พระราชกฤษฎีกาฯ ว่าด้วยการลดอัตราภาษีมูลค่าเพิ่ม ฉบับที่ 807 พ.ศ. 2569 (ขยายถึง 30 ก.ย. 2570)",
+              "url": "https://www.rd.go.th/fileadmin/user_upload/kormor/newlaw/dc807.pdf", "issued": "unknown (B.E. 2569; …)" },
+  "data_as_of": "2026-12-09", "rounding": "half up to the satang" }
+```
+
+**`th_withholding_tax`** `{ "amount": "10000.00", "category": "service", "payee": "juristic", "date": "2026-12-09" }`
+
+```json
+{ "rate": "3", "tax": "300.00", "net_payable": "9700.00",
+  "category_th": "ค่าจ้างทำของ / ค่าบริการ", "category_en": "Contract work / services",
+  "source": { "title": "คำสั่งกรมสรรพากร ที่ ท.ป.4/2528 (แก้ไขเพิ่มเติมถึง ท.ป.371/2569)", "url": "https://www.rd.go.th/3479.html", … },
+  "rate_valid_to": null, "data_as_of": "2026-12-09",
+  "note": "Rate for the category you chose. Choosing the category is your decision; this is not tax advice. / …" }
+```
+
 See [examples/shop-assistant.md](examples/shop-assistant.md) for an online-shop assistant that uses the tools together.
 
 ## Install
@@ -150,7 +172,7 @@ Requires Node.js 20+.
     "thai": {
       "command": "npx",
       "args": ["-y", "thai-mcp"],
-      "env": { "THAI_MCP_CONNECTORS": "thai-id-utils,promptpay-qr,thai-address,thai-holidays" }
+      "env": { "THAI_MCP_CONNECTORS": "thai-id-utils,promptpay-qr,thai-address,thai-holidays,thai-tax" }
     }
   }
 }
@@ -166,7 +188,7 @@ Requires Node.js 20+.
 > then use `"command": "node", "args": ["/full/path/to/thai-mcp/dist/index.js"]`.
 
 Put this in Claude Desktop's `claude_desktop_config.json` or Cursor's `mcp.json`.
-`THAI_MCP_CONNECTORS` is optional; leave it out to enable all four connectors. An unknown name stops the server
+`THAI_MCP_CONNECTORS` is optional; leave it out to enable all five connectors. An unknown name stops the server
 with an error, so a typo cannot silently enable nothing.
 
 ## Data and attribution
@@ -191,12 +213,23 @@ Every list returns its `sources`.
 - A year/calendar with no data returns the error `YEAR_NOT_COVERED` instead of guessing.
 - The default calendar is `government`.
 
+**Tax.** Rates are transcribed by hand from Revenue Department sources and every answer returns its `source`:
+VAT from the Royal Decrees on the reduced rate listed at [rd.go.th/1603.html](https://www.rd.go.th/1603.html)
+(decrees 790, 799, 807: 7 % from 2024-10-01 to 2027-09-30); withholding tax from order ท.ป.4/2528 as amended to
+ท.ป.371/2569 ([rd.go.th/3479.html](https://www.rd.go.th/3479.html)), payments from 2026-01-01.
+
+- `rate_valid_to` is the last day the rate is known to apply. A date outside the data returns `RATE_NOT_COVERED`;
+  the tool never assumes a rate.
+- Money is computed in whole satang with half-up rounding, never with floating point.
+- Withholding tax covers payments by a company or other juristic person to Thai individuals and companies.
+  Choosing the payment category is the user's decision. This is arithmetic from published rates, not tax advice.
+
 ## Develop
 
 ```bash
 npm ci
-npm test            # build + 74 tests, including PromptPay reference vectors and 100k-input fuzzing
-npm run smoke       # starts the real server over stdio and calls all 10 tools
+npm test            # build + 105 tests, including PromptPay reference vectors and 100k-input fuzzing
+npm run smoke       # starts the real server over stdio and calls all 12 tools
 npm run check-pack  # checks what goes into the npm tarball
 npm run audit       # runtime dependency audit
 ```

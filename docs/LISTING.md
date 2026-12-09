@@ -1,17 +1,17 @@
-# Listing text and registry steps (v0.2.0)
+# Listing text and registry steps (v0.3.0)
 
 Prepared 2026-12-09. Nothing here has been submitted or published; the owner does the steps below.
 
 ## Short description (max 100 characters)
 
-> Thai ID, baht text, dates, PromptPay QR, addresses and holidays. Offline, read-only.
+> Thai ID, baht text, dates, PromptPay QR, addresses, holidays, VAT and WHT. Offline, read-only.
 
-(84 characters; this exact text is the `description` in `server.json`, whose schema limit is 100.)
+(94 characters; this exact text is the `description` in `server.json`, whose schema limit is 100.)
 
 ## Long description
 
 thai-mcp is a Model Context Protocol server (stdio, Node 20 or newer) that lets AI agents handle Thai-specific
-data correctly instead of guessing. It has 10 tools, all read-only and fully offline: no network calls, no
+data correctly instead of guessing. It has 12 tools, all read-only and fully offline: no network calls, no
 accounts, no secrets. Inputs are length-limited, errors never echo what you sent, and 13-digit IDs are
 checked with the mod-11 check digit and returned masked.
 
@@ -21,6 +21,7 @@ checked with the mod-11 check digit and returned masked.
 - PromptPay QR payload builder (builds a payment request only; it never moves money)
 - Thai address parser, postcode lookup and district lists (77 provinces, 928 districts, 7,436 subdistricts)
 - Thai government and bank holidays, and next-business-day calculation
+- Thai VAT (7 %) and withholding tax, with the Revenue Department source of every rate
 
 Connectors can be limited with the optional `THAI_MCP_CONNECTORS` environment variable.
 
@@ -29,7 +30,7 @@ builds on codes and names from the Department of Provincial Administration and o
 (MIT). Holiday data is transcribed from Thai government announcements (2026: government and bank calendars;
 2027: bank calendar only so far). See `NOTICE`.
 
-## Tools (10)
+## Tools (12)
 
 | Tool | What it does |
 | --- | --- |
@@ -43,6 +44,8 @@ builds on codes and names from the Department of Provincial Administration and o
 | `th_is_holiday` | Weekend, holiday or business day in the government or bank calendar |
 | `th_list_holidays` | List a year's holidays with sources and the count of unverified days |
 | `th_next_business_day` | N-th business day after a date, listing skipped days |
+| `th_vat` | Net, VAT and gross at the rate in force on a date |
+| `th_withholding_tax` | Withholding tax by payment category and payee type, with the e-WHT rate |
 
 ## Install JSON
 
@@ -52,24 +55,24 @@ builds on codes and names from the Department of Provincial Administration and o
     "thai": {
       "command": "npx",
       "args": ["-y", "thai-mcp"],
-      "env": { "THAI_MCP_CONNECTORS": "thai-id-utils,promptpay-qr,thai-address,thai-holidays" }
+      "env": { "THAI_MCP_CONNECTORS": "thai-id-utils,promptpay-qr,thai-address,thai-holidays,thai-tax" }
     }
   }
 }
 ```
 
-`env` is optional; omit it to enable all four connectors.
+`env` is optional; omit it to enable all five connectors.
 
 ## Tags
 
 `mcp`, `model-context-protocol`, `thailand`, `thai`, `promptpay`, `baht`, `buddhist-era`, `thai-address`,
-`postcode`, `holidays`, `offline`, `read-only`, `ai-agent`
+`postcode`, `holidays`, `vat`, `withholding-tax`, `offline`, `read-only`, `ai-agent`
 
 ## Files in this repository
 
 | File | Purpose |
 | --- | --- |
-| `server.json` | Official MCP Registry metadata (name `io.github.Dhipak0n4/thai-mcp`, npm `thai-mcp`, stdio, version 0.2.0) |
+| `server.json` | Official MCP Registry metadata (name `io.github.Dhipak0n4/thai-mcp`, npm `thai-mcp`, stdio, version 0.3.0) |
 | `package.json` `mcpName` | Ownership marker the registry checks inside the npm package; must equal `server.json` `name` |
 | `smithery.yaml` | Deliberately not created, see Smithery below |
 | `glama.json` | Deliberately not created, see Glama below |
@@ -117,12 +120,29 @@ organisation-owned repo; this repo is under a personal account, so claim by sign
 `"license": "MIT"` and the repo has a `LICENSE` file. Glama says tool definitions are rated, so keep tool
 descriptions accurate.
 
-## Owner steps (nothing here has been done)
+## ขั้นตอนเผยแพร่บน npm สำหรับเจ้าของ (v0.3.0)
 
-1. Finish Task 9 (bump `package.json` / lockfile / `VERSION` to 0.2.0), merge, then push the branch and tag to
-   https://github.com/Dhipak0n4/thai-mcp (branch `main`). `server.json` is already at 0.2.0.
-2. `npm publish --access public` from the repo (runs `prepublishOnly` = `npm test`). The registry requires the
-   npm package to exist first, and its `package.json` must contain `mcpName`.
+อ้างอิง https://docs.npmjs.com/trusted-publishers (อ่านเมื่อ 2026-12-09) ทำทีละข้อ:
+
+1. สมัครบัญชีที่ https://www.npmjs.com/signup แล้วเปิด 2FA ในหน้า Account settings
+2. ตรวจรุ่น npm ในเครื่อง: `npm --version` ต้องได้ 11.5.1 ขึ้นไป ถ้าต่ำกว่า: `npm install -g npm@11`
+3. ล็อกอิน: `npm login`
+4. ตั้ง trusted publisher ได้เฉพาะแพ็กเกจที่มีอยู่แล้ว จึงต้องเผยแพร่ครั้งแรกเองหนึ่งครั้ง: ในโฟลเดอร์ repo ที่อยู่บน `main`
+   (เวอร์ชัน 0.3.0) รัน `npm ci` แล้ว `npm publish --access public` (จะรัน `npm test` ให้ก่อนอัตโนมัติ)
+5. เปิด https://www.npmjs.com/package/thai-mcp → Settings → Trusted Publisher → เลือก GitHub Actions
+6. กรอก Organization or user: `Dhipak0n4`, Repository: `thai-mcp`, Workflow filename: `ci.yml`
+   (ช่อง Environment เว้นว่าง) แล้วกด Set up connection
+7. ในหน้า Settings เดียวกัน ที่ Publishing access เลือก "Require two-factor authentication and disallow tokens"
+   เพื่อให้เผยแพร่ได้ทางเดียวคือผ่าน GitHub Actions
+8. บอก Claude ว่า "push tag" — ครั้งถัดไปที่ push tag `v*` CI จะเผยแพร่เองพร้อม provenance
+   (npm แนะนำให้ CI เผยแพร่สำเร็จภายใน 2 วันหลังตั้งค่า trusted publisher ครั้งแรก)
+9. Glama: เปิดหน้าเซิร์ฟเวอร์บน https://glama.ai/mcp/servers แล้วกด refresh/re-scan ให้เห็นเครื่องมือครบ 12 ตัว
+
+## Registry steps (nothing here has been done)
+
+1. Do the npm steps above first. The registry requires the npm package to exist, and its `package.json` must
+   contain `mcpName`.
+2. `server.json` is at the released version (0.3.0).
 3. Install `mcp-publisher` (pre-built binary from https://github.com/modelcontextprotocol/registry/releases, or
    `brew install mcp-publisher`).
 4. From the repo root: `mcp-publisher login github` (open https://github.com/login/device, enter the code, authorize).
