@@ -33,7 +33,7 @@ test("lists all tools, all read-only and offline", async () => {
     tools.map((t) => t.name).sort(),
     [
       "th_baht_text", "th_date_convert", "th_is_holiday", "th_list_districts", "th_list_holidays", "th_lookup_postcode",
-      "th_next_business_day", "th_parse_address", "th_promptpay_payload", "th_validate_id",
+      "th_next_business_day", "th_parse_address", "th_promptpay_payload", "th_validate_id", "th_vat",
     ],
   );
   for (const t of tools) {
@@ -151,4 +151,11 @@ test("thai-holidays tools answer from bundled data", async () => {
   const nc = await client.callTool({ name: "th_is_holiday", arguments: { date: "2028-01-03" } });
   assert.equal(nc.isError, true);
   assert.ok(JSON.stringify(nc).includes("YEAR_NOT_COVERED"));
+});
+
+test("allowlist thai-tax exposes th_vat", async () => {
+  const client = await connect("thai-tax");
+  const { tools } = await client.listTools();
+  assert.ok(tools.map((t) => t.name).includes("th_vat"));
+  await client.close();
 });
