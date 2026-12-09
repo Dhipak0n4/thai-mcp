@@ -1,0 +1,44 @@
+{
+  "name": "thai-mcp",
+  "version": "0.1.0",
+  "description": "MCP server that lets AI agents use Thai systems safely: ID validation, baht text, Thai dates, PromptPay QR payloads.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "thai-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist/**/*.js",
+    "!dist/**/*.test.js",
+    "README.md",
+    "README.th.md",
+    "SECURITY.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test \"dist/**/*.test.js\"",
+    "audit": "npm audit --omit=dev --audit-level=high",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "thailand",
+    "promptpay",
+    "thai",
+    "ai-agent"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}
