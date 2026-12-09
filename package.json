@@ -26,7 +26,9 @@
     "test": "npm run build && node --test \"dist/**/*.test.js\"",
     "audit": "npm audit --omit=dev --audit-level=high",
     "prepublishOnly": "npm test",
-    "build:address-data": "node scripts/build-address-data.mjs"
+    "build:address-data": "node scripts/build-address-data.mjs",
+    "smoke": "npm run build && node scripts/smoke.mjs",
+    "check-pack": "npm run build && node scripts/check-pack.mjs"
   },
   "keywords": [
     "mcp",
