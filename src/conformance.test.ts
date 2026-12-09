@@ -17,6 +17,7 @@ export const EXAMPLES: Record<string, Record<string, unknown>> = {
   th_list_holidays: { year: 2027, calendar: "bank" },
   th_next_business_day: { date: "2027-01-01", n: 3, calendar: "bank" },
   th_vat: { amount: "1000.00", mode: "exclusive", date: "2026-12-09" },
+  th_withholding_tax: { amount: "10000.00", category: "service", payee: "juristic", date: "2026-12-09" },
 };
 
 test("every tool result matches its outputSchema", async () => {
