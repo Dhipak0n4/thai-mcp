@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Dhipak0n4/thai-mcp",
+  "title": "Thai MCP",
+  "description": "Thai ID, baht text, dates, PromptPay QR, addresses and holidays. Offline, read-only.",
+  "repository": {
+    "url": "https://github.com/Dhipak0n4/thai-mcp",
+    "source": "github"
+  },
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "thai-mcp",
+      "version": "0.2.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "THAI_MCP_CONNECTORS",
+          "description": "Optional comma-separated allowlist of connectors to enable: thai-id-utils, promptpay-qr, thai-address, thai-holidays. Leave unset to enable all. An unknown name stops the server.",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
