@@ -1,16 +1,117 @@
 # thai-mcp
 
-MCP server that lets AI agents (Claude, ChatGPT, Cursor, your own) use Thai systems safely.
+MCP server that lets AI agents (Claude, ChatGPT, Cursor, your own) handle Thai data correctly instead of guessing.
 [ภาษาไทย](README.th.md)
 
-## Tools (v0.1, all offline)
+All 10 tools are read-only and fully offline: no network calls, no accounts, no secrets.
 
-| Tool | What it does |
-| --- | --- |
-| `th_validate_id` | Checks the check digit of a 13-digit citizen ID or juristic/tax ID. Returns the ID masked. |
-| `th_baht_text` | `"1234.56"` → `หนึ่งพันสองร้อยสามสิบสี่บาทห้าสิบหกสตางค์` |
-| `th_date_convert` | CE ↔ Buddhist era, Thai long/short format, weekday |
-| `th_promptpay_payload` | Thai QR (PromptPay) payload for mobile / ID / e-wallet, optional amount (max 1,000,000 THB) |
+## Tools
+
+| Connector | Tool | What it does |
+| --- | --- | --- |
+| `thai-id-utils` | `th_validate_id` | Checks the check digit of a 13-digit citizen or juristic/tax ID. Returns the ID masked. |
+| `thai-id-utils` | `th_baht_text` | Writes an amount in Thai words, as on receipts and cheques |
+| `thai-id-utils` | `th_date_convert` | CE ↔ Buddhist Era, Thai long/short format, weekday |
+| `promptpay-qr` | `th_promptpay_payload` | PromptPay QR payload for mobile / ID / e-wallet, optional amount (max 1,000,000 THB). Payment request only. |
+| `thai-address` | `th_parse_address` | Splits a free-text Thai or English address and resolves it against the official list |
+| `thai-address` | `th_lookup_postcode` | Subdistricts, districts and provinces for a 5-digit postcode |
+| `thai-address` | `th_list_districts` | Districts of a province, or subdistricts of a district with postcodes |
+| `thai-holidays` | `th_is_holiday` | Weekend, holiday or business day in the `government` or `bank` calendar |
+| `thai-holidays` | `th_list_holidays` | A year's holidays with sources and the count of unverified days |
+| `thai-holidays` | `th_next_business_day` | N-th business day after a date, listing the skipped days |
+
+## Examples
+
+Real outputs from v0.2.0 (long lists shortened with `…`).
+
+**`th_validate_id`** `{ "id": "1101700207030" }`
+
+```json
+{ "valid": true, "kind": "citizen", "reason": "ok", "id_masked": "*********7030" }
+```
+
+**`th_baht_text`** `{ "amount": "1250.50" }`
+
+```json
+{ "text": "หนึ่งพันสองร้อยห้าสิบบาทห้าสิบสตางค์" }
+```
+
+**`th_date_convert`** `{ "date": "2026-12-09" }`
+
+```json
+{ "iso_ce": "2026-12-09", "year_ce": 2026, "year_be": 2569, "weekday_th": "พุธ",
+  "long_th": "9 ธันวาคม 2569", "short_th": "9 ธ.ค. 69" }
+```
+
+**`th_promptpay_payload`** `{ "target": "0812345678", "amount": "1250.50" }`
+
+```json
+{ "payload": "00020101021229370016A000000677010111011300668123456785802TH530376454071250.5063044157",
+  "target_type": "mobile", "amount": "1250.50", "reusable": false }
+```
+
+Render `payload` as a QR code with any QR library. It only asks for money; it can never move money.
+
+**`th_parse_address`** `{ "address": "12 ซ.สุขุมวิท 21 คลองเตยเหนือ 10110" }`
+
+```json
+{ "house_no": "12", "moo": null, "soi": "สุขุมวิท 21", "road": null, "building_or_village": null,
+  "subdistrict": { "code": "103901", "name_th": "คลองเตยเหนือ", "name_en": "Khlong Toei Nuea" },
+  "district": { "code": "1039", "name_th": "เขตวัฒนา", "name_en": "Vadhana" },
+  "province": { "code": "10", "name_th": "กรุงเทพมหานคร", "name_en": "Bangkok" },
+  "postcode": "10110", "match": "exact", "candidates": [], "warnings": [],
+  "untrusted_fields": ["house_no", "moo", "soi", "road", "building_or_village"] }
+```
+
+`match` is `exact`, `partial`, `ambiguous` or `none`. When it is not `exact`, `candidates` lists up to 5 possible
+areas; confirm with the user instead of picking one. Fields in `untrusted_fields` are copied from the input and are
+not checked against any list.
+
+**`th_lookup_postcode`** `{ "postcode": "12120" }`
+
+```json
+{ "postcode": "12120", "areas": [
+  { "subdistrict": { "code": "130201", "name_th": "คลองหนึ่ง", "name_en": "Khlong Nueng" },
+    "district": { "code": "1302", "name_th": "คลองหลวง", "name_en": "Khlong Luang" },
+    "province": { "code": "13", "name_th": "ปทุมธานี", "name_en": "Pathum Thani" } }, … ] }
+```
+
+**`th_list_districts`** `{ "province": "นนทบุรี" }`
+
+```json
+{ "province": { "code": "12", "name_th": "นนทบุรี", "name_en": "Nonthaburi" },
+  "districts": [ { "code": "1201", "name_th": "เมืองนนทบุรี", "name_en": "Mueang Nonthaburi" }, … ] }
+```
+
+**`th_is_holiday`** `{ "date": "2026-12-10" }`
+
+```json
+{ "date": "2026-12-10", "calendar": "government", "weekday_th": "พฤหัสบดี", "is_weekend": false,
+  "is_holiday": true, "is_business_day": false,
+  "holidays": [ { "name_th": "วันรัฐธรรมนูญ", "name_en": "Constitution Day", "kind": "fixed", "unverified": false } ],
+  "data_as_of": "2026-12-09", "note": "… Special holidays announced after data_as_of are not included." }
+```
+
+**`th_list_holidays`** `{ "year": 2027, "calendar": "bank" }`
+
+```json
+{ "year_ce": 2027, "year_be": 2570, "calendar": "bank", "unverified_count": 0,
+  "holidays": [ { "date": "2027-01-01", "name_th": "วันขึ้นปีใหม่", "name_en": "New Year's Day",
+                  "calendars": ["bank"], "kind": "fixed", "source": "bot2570" }, … ],
+  "sources": [ { "title": "ประกาศธนาคารแห่งประเทศไทย ที่ 37/2569 …", "url": "https://www.bot.or.th/…", "issued": "2026-08-25" } ],
+  "data_as_of": "2026-12-09" }
+```
+
+**`th_next_business_day`** `{ "date": "2026-12-30", "n": 1, "calendar": "bank" }`
+
+```json
+{ "from": "2026-12-30", "n": 1, "calendar": "bank", "date": "2027-01-04",
+  "skipped": [ { "date": "2026-12-31", "reason": "holiday" }, { "date": "2027-01-01", "reason": "holiday" },
+               { "date": "2027-01-02", "reason": "weekend" }, { "date": "2027-01-03", "reason": "weekend" } ],
+  "relied_on_unverified": false, "data_as_of": "2026-12-09" }
+```
+
+See [examples/shop-assistant.md](examples/shop-assistant.md) for an online-shop assistant that uses the tools together.
 
 ## Install
 
@@ -22,21 +123,46 @@ Requires Node.js 20+.
     "thai": {
       "command": "npx",
       "args": ["-y", "thai-mcp"],
-      "env": { "THAI_MCP_CONNECTORS": "thai-id-utils,promptpay-qr" }
+      "env": { "THAI_MCP_CONNECTORS": "thai-id-utils,promptpay-qr,thai-address,thai-holidays" }
     }
   }
 }
 ```
 
 Put this in Claude Desktop's `claude_desktop_config.json` or Cursor's `mcp.json`.
-`THAI_MCP_CONNECTORS` is optional; leave it out to enable everything.
+`THAI_MCP_CONNECTORS` is optional; leave it out to enable all four connectors. An unknown name stops the server
+with an error, so a typo cannot silently enable nothing.
+
+## Data and attribution
+
+**Addresses.** 77 provinces, 928 districts and 7,436 subdistricts with postcodes, from
+[GeoThai/data](https://github.com/GeoThai/data) release v2026.12.7, licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit: GeoThai. GeoThai builds on codes and names from
+the Department of Provincial Administration (กรมการปกครอง), Thailand Post's postcode booklet 2558 and
+thailand-geography-json (MIT). The data is bundled (compressed) in the package; full notices are in [NOTICE](NOTICE).
+
+**Holidays.** Transcribed by hand from Thai government sources (Royal Gazette, thaigov.go.th, Bank of Thailand).
+Every list returns its `sources`.
+
+| Year | `government` | `bank` |
+| --- | --- | --- |
+| 2026 | covered (6 days `unverified`) | covered |
+| 2027 | not covered yet (no Cabinet announcement as of 2026-12-09) | covered (ประกาศ ธปท. 37/2569) |
+
+- `data_as_of` is the date the data was last checked. Special holidays announced after it are not included.
+- `unverified: true` marks a day found only in news media, not in an official announcement yet.
+  `th_next_business_day` reports `relied_on_unverified` when its answer depends on such a day.
+- A year/calendar with no data returns the error `YEAR_NOT_COVERED` instead of guessing.
+- The default calendar is `government`.
 
 ## Develop
 
 ```bash
 npm ci
-npm test        # build + 19 tests, including byte-for-byte PromptPay reference vectors
-npm run audit   # runtime dependency audit
+npm test            # build + 74 tests, including PromptPay reference vectors and 100k-input fuzzing
+npm run smoke       # starts the real server over stdio and calls all 10 tools
+npm run check-pack  # checks what goes into the npm tarball
+npm run audit       # runtime dependency audit
 ```
 
 ## Security
@@ -45,7 +171,7 @@ See [SECURITY.md](SECURITY.md). Report vulnerabilities privately, not in issues.
 
 ## Roadmap
 
-Next: Thai address parser, Thai/financial holidays (BOT API), BOT exchange rates, Thailand Post tracking.
-See `docs/TOS-CHECK.md` for the API terms checked so far.
+Next: government holiday calendar 2027 (once announced), BOT exchange rates and BOT holiday API, Thailand Post
+tracking. See `docs/TOS-CHECK.md` for the API terms checked so far.
 
-MIT License.
+MIT License. Bundled address data: CC BY 4.0 (see NOTICE).

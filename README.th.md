@@ -1,15 +1,116 @@
 # thai-mcp
 
-MCP server ที่ให้ AI agent (Claude, ChatGPT, Cursor หรือที่เขียนเอง) ใช้ระบบไทยได้อย่างปลอดภัย
+MCP server ที่ให้ AI agent (Claude, ChatGPT, Cursor หรือที่เขียนเอง) จัดการข้อมูลแบบไทยได้ถูกต้อง แทนการเดา
+[English](README.md)
 
-## เครื่องมือ (v0.1 ทำงานในเครื่อง ไม่ต่อเน็ต)
+เครื่องมือทั้ง 10 ตัวอ่านอย่างเดียวและทำงานในเครื่องทั้งหมด: ไม่ต่อเน็ต ไม่ต้องมีบัญชี ไม่ต้องใช้รหัสลับ
 
-| Tool | ทำอะไร |
-| --- | --- |
-| `th_validate_id` | ตรวจเลขบัตรประชาชน / เลขนิติบุคคล 13 หลักด้วยหลักตรวจสอบ คืนค่าแบบปิดบังเลข |
-| `th_baht_text` | `"1234.56"` → `หนึ่งพันสองร้อยสามสิบสี่บาทห้าสิบหกสตางค์` |
-| `th_date_convert` | แปลง ค.ศ. ↔ พ.ศ. พร้อมรูปแบบวันที่ไทยและวันในสัปดาห์ |
-| `th_promptpay_payload` | สร้างข้อความ QR พร้อมเพย์ จากเบอร์มือถือ / เลขประจำตัว / e-Wallet ใส่ยอดได้ (ไม่เกิน 1,000,000 บาท) |
+## เครื่องมือ
+
+| Connector | Tool | ทำอะไร |
+| --- | --- | --- |
+| `thai-id-utils` | `th_validate_id` | ตรวจเลขบัตรประชาชน / เลขนิติบุคคล 13 หลักด้วยหลักตรวจสอบ คืนค่าแบบปิดบังเลข |
+| `thai-id-utils` | `th_baht_text` | เขียนจำนวนเงินเป็นตัวหนังสือ แบบในใบเสร็จและเช็ค |
+| `thai-id-utils` | `th_date_convert` | แปลง ค.ศ. ↔ พ.ศ. พร้อมรูปแบบวันที่ไทยแบบเต็ม/ย่อ และวันในสัปดาห์ |
+| `promptpay-qr` | `th_promptpay_payload` | สร้างข้อความ QR พร้อมเพย์ จากเบอร์มือถือ / เลขประจำตัว / e-Wallet ใส่ยอดได้ (ไม่เกิน 1,000,000 บาท) เป็นแค่การขอรับเงิน |
+| `thai-address` | `th_parse_address` | แยกที่อยู่ภาษาไทยหรืออังกฤษที่พิมพ์มาอิสระ แล้วเทียบกับรายชื่อพื้นที่ทางการ |
+| `thai-address` | `th_lookup_postcode` | ดูตำบล อำเภอ จังหวัด ของรหัสไปรษณีย์ 5 หลัก |
+| `thai-address` | `th_list_districts` | รายชื่ออำเภอของจังหวัด หรือรายชื่อตำบลของอำเภอพร้อมรหัสไปรษณีย์ |
+| `thai-holidays` | `th_is_holiday` | วันนี้เป็นวันหยุดสุดสัปดาห์ วันหยุด หรือวันทำการ ตามปฏิทิน `government` (ราชการ) หรือ `bank` (ธนาคาร) |
+| `thai-holidays` | `th_list_holidays` | วันหยุดทั้งปี พร้อมแหล่งที่มาและจำนวนวันที่ยังไม่ยืนยัน |
+| `thai-holidays` | `th_next_business_day` | วันทำการที่ N นับจากวันที่ให้ พร้อมวันที่ข้ามไป |
+
+## ตัวอย่าง
+
+ผลจริงจาก v0.2.0 (รายการยาวตัดด้วย `…`)
+
+**`th_validate_id`** `{ "id": "1101700207030" }`
+
+```json
+{ "valid": true, "kind": "citizen", "reason": "ok", "id_masked": "*********7030" }
+```
+
+**`th_baht_text`** `{ "amount": "1250.50" }`
+
+```json
+{ "text": "หนึ่งพันสองร้อยห้าสิบบาทห้าสิบสตางค์" }
+```
+
+**`th_date_convert`** `{ "date": "2026-12-09" }`
+
+```json
+{ "iso_ce": "2026-12-09", "year_ce": 2026, "year_be": 2569, "weekday_th": "พุธ",
+  "long_th": "9 ธันวาคม 2569", "short_th": "9 ธ.ค. 69" }
+```
+
+**`th_promptpay_payload`** `{ "target": "0812345678", "amount": "1250.50" }`
+
+```json
+{ "payload": "00020101021229370016A000000677010111011300668123456785802TH530376454071250.5063044157",
+  "target_type": "mobile", "amount": "1250.50", "reusable": false }
+```
+
+นำ `payload` ไปสร้างรูป QR ด้วยไลบรารี QR ใดก็ได้ เป็นการขอรับเงินเท่านั้น โอนเงินออกไม่ได้
+
+**`th_parse_address`** `{ "address": "12 ซ.สุขุมวิท 21 คลองเตยเหนือ 10110" }`
+
+```json
+{ "house_no": "12", "moo": null, "soi": "สุขุมวิท 21", "road": null, "building_or_village": null,
+  "subdistrict": { "code": "103901", "name_th": "คลองเตยเหนือ", "name_en": "Khlong Toei Nuea" },
+  "district": { "code": "1039", "name_th": "เขตวัฒนา", "name_en": "Vadhana" },
+  "province": { "code": "10", "name_th": "กรุงเทพมหานคร", "name_en": "Bangkok" },
+  "postcode": "10110", "match": "exact", "candidates": [], "warnings": [],
+  "untrusted_fields": ["house_no", "moo", "soi", "road", "building_or_village"] }
+```
+
+`match` มีค่า `exact`, `partial`, `ambiguous` หรือ `none` ถ้าไม่ใช่ `exact` จะมี `candidates` ไม่เกิน 5 พื้นที่
+ให้ถามลูกค้ายืนยัน อย่าเลือกเอง ส่วนช่องใน `untrusted_fields` คัดลอกมาจากข้อความที่ป้อน ไม่ได้ตรวจกับรายชื่อใด
+
+**`th_lookup_postcode`** `{ "postcode": "12120" }`
+
+```json
+{ "postcode": "12120", "areas": [
+  { "subdistrict": { "code": "130201", "name_th": "คลองหนึ่ง", "name_en": "Khlong Nueng" },
+    "district": { "code": "1302", "name_th": "คลองหลวง", "name_en": "Khlong Luang" },
+    "province": { "code": "13", "name_th": "ปทุมธานี", "name_en": "Pathum Thani" } }, … ] }
+```
+
+**`th_list_districts`** `{ "province": "นนทบุรี" }`
+
+```json
+{ "province": { "code": "12", "name_th": "นนทบุรี", "name_en": "Nonthaburi" },
+  "districts": [ { "code": "1201", "name_th": "เมืองนนทบุรี", "name_en": "Mueang Nonthaburi" }, … ] }
+```
+
+**`th_is_holiday`** `{ "date": "2026-12-10" }`
+
+```json
+{ "date": "2026-12-10", "calendar": "government", "weekday_th": "พฤหัสบดี", "is_weekend": false,
+  "is_holiday": true, "is_business_day": false,
+  "holidays": [ { "name_th": "วันรัฐธรรมนูญ", "name_en": "Constitution Day", "kind": "fixed", "unverified": false } ],
+  "data_as_of": "2026-12-09", "note": "วันหยุดพิเศษที่ประกาศหลังวันที่ data_as_of ไม่รวมอยู่ในข้อมูลนี้ / …" }
+```
+
+**`th_list_holidays`** `{ "year": 2027, "calendar": "bank" }`
+
+```json
+{ "year_ce": 2027, "year_be": 2570, "calendar": "bank", "unverified_count": 0,
+  "holidays": [ { "date": "2027-01-01", "name_th": "วันขึ้นปีใหม่", "name_en": "New Year's Day",
+                  "calendars": ["bank"], "kind": "fixed", "source": "bot2570" }, … ],
+  "sources": [ { "title": "ประกาศธนาคารแห่งประเทศไทย ที่ 37/2569 …", "url": "https://www.bot.or.th/…", "issued": "2026-08-25" } ],
+  "data_as_of": "2026-12-09" }
+```
+
+**`th_next_business_day`** `{ "date": "2026-12-30", "n": 1, "calendar": "bank" }`
+
+```json
+{ "from": "2026-12-30", "n": 1, "calendar": "bank", "date": "2027-01-04",
+  "skipped": [ { "date": "2026-12-31", "reason": "holiday" }, { "date": "2027-01-01", "reason": "holiday" },
+               { "date": "2027-01-02", "reason": "weekend" }, { "date": "2027-01-03", "reason": "weekend" } ],
+  "relied_on_unverified": false, "data_as_of": "2026-12-09" }
+```
+
+ดูตัวอย่างผู้ช่วยร้านค้าออนไลน์ที่ใช้เครื่องมือหลายตัวร่วมกันใน [examples/shop-assistant.md](examples/shop-assistant.md)
 
 ## ติดตั้ง
 
@@ -21,19 +122,59 @@ MCP server ที่ให้ AI agent (Claude, ChatGPT, Cursor หรือท�
     "thai": {
       "command": "npx",
       "args": ["-y", "thai-mcp"],
-      "env": { "THAI_MCP_CONNECTORS": "thai-id-utils,promptpay-qr" }
+      "env": { "THAI_MCP_CONNECTORS": "thai-id-utils,promptpay-qr,thai-address,thai-holidays" }
     }
   }
 }
 ```
 
-`THAI_MCP_CONNECTORS` ใส่หรือไม่ใส่ก็ได้ ถ้าไม่ใส่จะเปิดทุกตัว
+`THAI_MCP_CONNECTORS` ใส่หรือไม่ใส่ก็ได้ ถ้าไม่ใส่จะเปิดทั้ง 4 connector ถ้าใส่ชื่อที่ไม่รู้จัก server จะหยุดพร้อมแจ้ง error
+พิมพ์ผิดจึงไม่ทำให้ปิดทุกตัวโดยไม่รู้ตัว
+
+## ข้อมูลและการให้เครดิต
+
+**ที่อยู่** 77 จังหวัด 928 อำเภอ 7,436 ตำบล พร้อมรหัสไปรษณีย์ จาก [GeoThai/data](https://github.com/GeoThai/data)
+รุ่น v2026.12.7 สัญญาอนุญาต [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) เครดิต: GeoThai
+ซึ่งใช้รหัสและชื่อจากกรมการปกครอง สมุดรหัสไปรษณีย์ 2558 ของไปรษณีย์ไทย และ thailand-geography-json (MIT)
+ข้อมูลถูกบีบอัดรวมไว้ในแพ็กเกจ ประกาศลิขสิทธิ์ฉบับเต็มอยู่ใน [NOTICE](NOTICE)
+
+**วันหยุด** คัดลอกด้วยมือจากแหล่งราชการไทย (ราชกิจจานุเบกษา, thaigov.go.th, ธนาคารแห่งประเทศไทย)
+ทุกรายการคืน `sources` มาด้วย
+
+| ปี | `government` (ราชการ) | `bank` (ธนาคาร) |
+| --- | --- | --- |
+| 2569 (2026) | มีข้อมูล (6 วันยัง `unverified`) | มีข้อมูล |
+| 2570 (2027) | ยังไม่มี (ครม. ยังไม่ประกาศ ณ 9 ธ.ค. 2569) | มีข้อมูล (ประกาศ ธปท. ที่ 37/2569) |
+
+- `data_as_of` คือวันที่ตรวจข้อมูลล่าสุด วันหยุดพิเศษที่ประกาศหลังจากนั้นจะไม่มีในข้อมูล
+- `unverified: true` คือวันที่พบแค่ในข่าว ยังไม่พบในประกาศทางการ ถ้าคำตอบของ `th_next_business_day`
+  ขึ้นกับวันแบบนี้ จะบอกใน `relied_on_unverified`
+- ปี/ปฏิทินที่ไม่มีข้อมูลจะได้ error `YEAR_NOT_COVERED` แทนการเดา
+- ปฏิทินค่าเริ่มต้นคือ `government`
 
 ## ความปลอดภัย
 
-- ไม่มีการเชื่อมต่อเครือข่ายใน v0.1
+- ไม่มีการเชื่อมต่อเครือข่ายขณะทำงาน
 - QR พร้อมเพย์เป็นแค่ "ขอรับเงิน" โอนเงินไม่ได้
 - ไม่คืนเลขบัตรเต็ม และข้อความ error ไม่สะท้อนข้อมูลที่ป้อน
 - เลข 13 หลักต้องผ่านหลักตรวจสอบ ป้องกันพิมพ์ผิดแล้วเงินไปผิดคน
+- ข้อความที่ป้อนทุกช่องมีความยาวจำกัด
 
 รายละเอียดใน [SECURITY.md](SECURITY.md) — แจ้งช่องโหว่แบบส่วนตัว อย่าเปิด issue สาธารณะ
+
+## สำหรับนักพัฒนา
+
+```bash
+npm ci
+npm test            # build + 74 tests รวมชุดทดสอบ PromptPay อ้างอิง และ fuzz 100,000 ค่า
+npm run smoke       # เปิด server จริงผ่าน stdio แล้วเรียกครบ 10 เครื่องมือ
+npm run check-pack  # ตรวจไฟล์ที่จะอยู่ในแพ็กเกจ npm
+npm run audit       # ตรวจช่องโหว่ของ dependency ที่ใช้ตอนรัน
+```
+
+## แผนต่อไป
+
+ปฏิทินวันหยุดราชการ 2570 (เมื่อ ครม. ประกาศ), อัตราแลกเปลี่ยนและวันหยุดจาก BOT API, ติดตามพัสดุไปรษณีย์ไทย
+ดูผลตรวจเงื่อนไข API ใน `docs/TOS-CHECK.md`
+
+MIT License ข้อมูลที่อยู่ที่รวมมา: CC BY 4.0 (ดู NOTICE)
