@@ -1,12 +1,14 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerPromptPayQr } from "./connectors/promptpay-qr/index.js";
 import { registerThaiIdUtils } from "./connectors/thai-id-utils/index.js";
+import { registerThaiAddress } from "./connectors/thai-address/index.js";
 
 export const VERSION = "0.1.0";
 
 const CONNECTORS: Record<string, (s: McpServer) => void> = {
   "thai-id-utils": registerThaiIdUtils,
   "promptpay-qr": registerPromptPayQr,
+  "thai-address": registerThaiAddress,
 };
 
 /**

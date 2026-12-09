@@ -17,7 +17,7 @@ test("lists all tools, all read-only and offline", async () => {
   const { tools } = await client.listTools();
   assert.deepEqual(
     tools.map((t) => t.name).sort(),
-    ["th_baht_text", "th_date_convert", "th_promptpay_payload", "th_validate_id"],
+    ["th_baht_text", "th_date_convert", "th_list_districts", "th_lookup_postcode", "th_parse_address", "th_promptpay_payload", "th_validate_id"],
   );
   for (const t of tools) {
     assert.equal(t.annotations?.readOnlyHint, true, t.name);
@@ -52,4 +52,48 @@ test("schema rejects oversized input", async () => {
   const client = await connect();
   const r = await client.callTool({ name: "th_baht_text", arguments: { amount: "1".repeat(1000) } });
   assert.equal(r.isError, true);
+});
+
+test("allowlist thai-address exposes exactly its three tools", async () => {
+  const client = await connect("thai-address");
+  const { tools } = await client.listTools();
+  assert.deepEqual(tools.map((t) => t.name).sort(), ["th_list_districts", "th_lookup_postcode", "th_parse_address"]);
+});
+
+test("th_parse_address rejects oversized input and parses a real address", async () => {
+  const client = await connect("thai-address");
+  const bad = await client.callTool({ name: "th_parse_address", arguments: { address: "x".repeat(501) } });
+  assert.equal(bad.isError, true);
+  const ok = await client.callTool({
+    name: "th_parse_address",
+    arguments: { address: "99/1 หมู่ 2 ถนนสุขุมวิท แขวงคลองเตย เขตคลองเตย กรุงเทพมหานคร 10110" },
+  });
+  assert.notEqual(ok.isError, true);
+  const sc = ok.structuredContent as { province: { name_en: string } | null; untrusted_fields: string[] };
+  assert.equal(sc.province?.name_en, "Bangkok");
+  assert.ok(sc.untrusted_fields.includes("road"));
+});
+
+test("th_lookup_postcode errors never echo input; valid code works", async () => {
+  const client = await connect("thai-address");
+  const bad = await client.callTool({ name: "th_lookup_postcode", arguments: { postcode: "ZZMARKER99" } });
+  assert.equal(bad.isError, true);
+  assert.ok(!JSON.stringify(bad).includes("ZZMARKER99"));
+  const ok = await client.callTool({ name: "th_lookup_postcode", arguments: { postcode: "10110" } });
+  assert.notEqual(ok.isError, true);
+  assert.ok(((ok.structuredContent as { areas: unknown[] }).areas).length >= 1);
+});
+
+test("th_list_districts lists districts, subdistricts, and rejects bad args", async () => {
+  const client = await connect("thai-address");
+  const p = await client.callTool({ name: "th_list_districts", arguments: { province: "Bangkok" } });
+  assert.notEqual(p.isError, true);
+  assert.ok(((p.structuredContent as { districts: unknown[] }).districts).length > 40);
+  const d = await client.callTool({ name: "th_list_districts", arguments: { province: "Bangkok", district: "คลองเตย" } });
+  assert.notEqual(d.isError, true);
+  assert.ok(((d.structuredContent as { subdistricts: unknown[] }).subdistricts).length >= 1);
+  const none = await client.callTool({ name: "th_list_districts", arguments: {} });
+  assert.equal(none.isError, true);
+  const big = await client.callTool({ name: "th_list_districts", arguments: { province: "x".repeat(65) } });
+  assert.equal(big.isError, true);
 });

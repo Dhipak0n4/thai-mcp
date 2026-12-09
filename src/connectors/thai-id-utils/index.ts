@@ -1,12 +1,11 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { LOCAL_ONLY } from "../../core/annotations.js";
 import { toolError, toolResult } from "../../core/errors.js";
 import { digitsOnly, mask } from "../../core/mask.js";
 import { bahtText } from "./bahtText.js";
 import { convertThaiDate } from "./thaiDate.js";
 import { checkThaiId } from "./thaiId.js";
-
-const LOCAL_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
 export function registerThaiIdUtils(server: McpServer): void {
   server.registerTool(

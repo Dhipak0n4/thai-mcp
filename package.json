@@ -11,19 +11,22 @@
   "files": [
     "dist/**/*.js",
     "!dist/**/*.test.js",
+    "dist/**/*.gz",
     "README.md",
     "README.th.md",
     "SECURITY.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
     "test": "npm run build && node --test \"dist/**/*.test.js\"",
     "audit": "npm audit --omit=dev --audit-level=high",
-    "prepublishOnly": "npm test"
+    "prepublishOnly": "npm test",
+    "build:address-data": "node scripts/build-address-data.mjs"
   },
   "keywords": [
     "mcp",

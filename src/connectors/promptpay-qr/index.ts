@@ -1,5 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { LOCAL_ONLY } from "../../core/annotations.js";
 import { toolError, toolResult } from "../../core/errors.js";
 import { MAX_AMOUNT, promptPayPayload } from "./payload.js";
 
@@ -27,7 +28,7 @@ export function registerPromptPayQr(server: McpServer): void {
         amount: z.string().nullable(),
         reusable: z.boolean(),
       },
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      annotations: LOCAL_ONLY,
     },
     async ({ target, amount }) => {
       try {
