@@ -5,6 +5,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 const EXPECTED = [
   "th_validate_id", "th_baht_text", "th_date_convert", "th_promptpay_payload", "th_parse_address",
   "th_lookup_postcode", "th_list_districts", "th_is_holiday", "th_list_holidays", "th_next_business_day",
+  "th_vat", "th_withholding_tax",
 ];
 // 2027 government calendar is intentionally not covered, so 2027 dates use the bank calendar.
 const CALLS = [
@@ -18,6 +19,8 @@ const CALLS = [
   ["th_is_holiday", { date: "2027-01-01", calendar: "bank" }],
   ["th_list_holidays", { year: 2027, calendar: "bank" }],
   ["th_next_business_day", { date: "2027-01-01", n: 3, calendar: "bank" }],
+  ["th_vat", { amount: "1070.00", mode: "inclusive", date: "2026-12-09" }],
+  ["th_withholding_tax", { amount: "1000", category: "service", payee: "juristic", date: "2026-12-09" }],
 ];
 
 const transport = new StdioClientTransport({ command: process.execPath, args: ["dist/index.js"] });

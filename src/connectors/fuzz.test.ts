@@ -7,6 +7,10 @@ import { parseAddress, FREE_TEXT_MAX } from "./thai-address/parse.js";
 import { lookupPostcode, listDistricts } from "./thai-address/lookup.js";
 import { isHoliday, listHolidays, nextBusinessDay } from "./thai-holidays/businessDay.js";
 import { staticProvider } from "./thai-holidays/staticProvider.js";
+import { toSatang } from "../core/money.js";
+import { computeVat } from "./thai-tax/vat.js";
+import { computeWht } from "./thai-tax/wht.js";
+import { WHT_CATEGORIES } from "./thai-tax/data/wht.js";
 
 const parsedN = Number.parseInt(process.env.THAI_MCP_FUZZ_N ?? "", 10);
 const N = Number.isInteger(parsedN) && parsedN > 0 ? parsedN : 100000;
@@ -113,4 +117,26 @@ fuzz("listHolidays", (r) => {
 });
 fuzz("nextBusinessDay", (r) => {
   nextBusinessDay(staticProvider, dateStr(r), num(r), pick(r, CALS));
+});
+
+const AMOUNTS = ["0", "0.01", "0.5", "1", "1,000.00", "999999999.99", "1000000000.00", "1000000000.01", "1.234", "-1", "", " 7 ", "๑๒", "1e3", ".5"];
+const amount = (r: Rng): string =>
+  r() < 0.4 ? pick(r, AMOUNTS) : r() < 0.7 ? `${int(r, 0, 99999999)}.${String(int(r, 0, 99)).padStart(2, "0")}` : str(r).slice(0, 20);
+const taxDate = (r: Rng): string => (r() < 0.7 ? `${int(r, 2024, 2028)}-${String(int(r, 1, 12)).padStart(2, "0")}-${String(int(r, 1, 28)).padStart(2, "0")}` : dateStr(r));
+const satang = (s: string): bigint => BigInt(s.replace(".", ""));
+
+fuzz("toSatang", (r) => {
+  const out = toSatang(amount(r), 100_000_000_000n);
+  assert.ok(out >= 0n && out <= 100_000_000_000n);
+});
+
+fuzz("computeVat", (r) => {
+  const v = computeVat(amount(r), r() < 0.5 ? "exclusive" : "inclusive", taxDate(r));
+  assert.equal(satang(v.net) + satang(v.vat), satang(v.gross));
+});
+
+fuzz("computeWht", (r) => {
+  const a = amount(r);
+  const w = computeWht(a, pick(r, WHT_CATEGORIES), r() < 0.5 ? "individual" : "juristic", taxDate(r), r() < 0.5);
+  assert.equal(satang(w.tax) + satang(w.net_payable), toSatang(a, 100_000_000_000n));
 });
