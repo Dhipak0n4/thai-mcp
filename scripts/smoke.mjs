@@ -29,7 +29,7 @@ let failed = false;
 try {
   await client.connect(transport);
   const version = client.getServerVersion()?.version;
-  if (version !== "0.2.0") {
+  if (version !== "0.3.0") {
     console.error(`smoke: unexpected server version: ${version}`);
     failed = true;
   }

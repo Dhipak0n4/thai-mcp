@@ -5,7 +5,7 @@ import { registerThaiAddress } from "./connectors/thai-address/index.js";
 import { registerThaiHolidays } from "./connectors/thai-holidays/index.js";
 import { registerThaiTax } from "./connectors/thai-tax/index.js";
 
-export const VERSION = "0.2.0";
+export const VERSION = "0.3.0";
 
 const CONNECTORS: Record<string, (s: McpServer) => void> = {
   "thai-id-utils": registerThaiIdUtils,

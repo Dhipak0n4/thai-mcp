@@ -5,12 +5,12 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { readFileSync } from "node:fs";
 import { createServer, selectConnectors, VERSION } from "./server.js";
 
-test("VERSION is 0.2.0 and matches package.json, package-lock.json and server.json", () => {
+test("VERSION is 0.3.0 and matches package.json, package-lock.json and server.json", () => {
   const read = (f: string) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), "utf8"));
   const pkg = read("package.json");
   const lock = read("package-lock.json");
   const srv = read("server.json");
-  assert.equal(VERSION, "0.2.0");
+  assert.equal(VERSION, "0.3.0");
   assert.equal(pkg.version, VERSION);
   assert.equal(lock.version, VERSION);
   assert.equal(lock.packages[""].version, VERSION);
