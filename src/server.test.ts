@@ -17,7 +17,10 @@ test("lists all tools, all read-only and offline", async () => {
   const { tools } = await client.listTools();
   assert.deepEqual(
     tools.map((t) => t.name).sort(),
-    ["th_baht_text", "th_date_convert", "th_list_districts", "th_lookup_postcode", "th_parse_address", "th_promptpay_payload", "th_validate_id"],
+    [
+      "th_baht_text", "th_date_convert", "th_is_holiday", "th_list_districts", "th_list_holidays", "th_lookup_postcode",
+      "th_next_business_day", "th_parse_address", "th_promptpay_payload", "th_validate_id",
+    ],
   );
   for (const t of tools) {
     assert.equal(t.annotations?.readOnlyHint, true, t.name);
@@ -96,4 +99,42 @@ test("th_list_districts lists districts, subdistricts, and rejects bad args", as
   assert.equal(none.isError, true);
   const big = await client.callTool({ name: "th_list_districts", arguments: { province: "x".repeat(65) } });
   assert.equal(big.isError, true);
+});
+
+test("allowlist thai-holidays exposes exactly its three tools", async () => {
+  const client = await connect("thai-holidays");
+  const { tools } = await client.listTools();
+  assert.deepEqual(tools.map((t) => t.name).sort(), ["th_is_holiday", "th_list_holidays", "th_next_business_day"]);
+  for (const t of tools) {
+    assert.equal(t.annotations?.readOnlyHint, true, t.name);
+    assert.equal(t.annotations?.openWorldHint, false, t.name);
+    assert.ok(t.description?.includes("2026-12-09"), t.name);
+  }
+});
+
+test("th_is_holiday errors never echo input and reject oversized dates", async () => {
+  const client = await connect("thai-holidays");
+  const bad = await client.callTool({ name: "th_is_holiday", arguments: { date: "ZZMARKER99" } });
+  assert.equal(bad.isError, true);
+  assert.ok(!JSON.stringify(bad).includes("ZZMARKER99"));
+  const big = await client.callTool({ name: "th_is_holiday", arguments: { date: "x".repeat(11) } });
+  assert.equal(big.isError, true);
+});
+
+test("thai-holidays tools answer from bundled data", async () => {
+  const client = await connect("thai-holidays");
+  const h = await client.callTool({ name: "th_is_holiday", arguments: { date: "2027-01-01", calendar: "bank" } });
+  assert.notEqual(h.isError, true);
+  assert.equal((h.structuredContent as { is_holiday: boolean }).is_holiday, true);
+  const l = await client.callTool({ name: "th_list_holidays", arguments: { year: 2570, era: "be", calendar: "bank" } });
+  assert.notEqual(l.isError, true);
+  assert.equal((l.structuredContent as { year_ce: number }).year_ce, 2027);
+  const n = await client.callTool({ name: "th_next_business_day", arguments: { date: "2026-12-31", calendar: "bank" } });
+  assert.notEqual(n.isError, true);
+  assert.equal((n.structuredContent as { date: string }).date, "2027-01-04");
+  const bigN = await client.callTool({ name: "th_next_business_day", arguments: { date: "2027-01-04", n: 61, calendar: "bank" } });
+  assert.equal(bigN.isError, true);
+  const nc = await client.callTool({ name: "th_is_holiday", arguments: { date: "2028-01-03" } });
+  assert.equal(nc.isError, true);
+  assert.ok(JSON.stringify(nc).includes("YEAR_NOT_COVERED"));
 });
