@@ -1,6 +1,7 @@
 /** Thai free-text address parser: splits free-text parts and resolves areas against the gazetteer. */
 import { loadAddressDb, type AddressDb, type Area } from "./data.js";
 import { canonicalProvinceAlias, nameKey, tokenizeAddress, type Token } from "./normalize.js";
+import { cleanUntrusted } from "../../core/sanitize.js";
 
 export interface AreaRef {
   code: string;
@@ -49,7 +50,9 @@ export function toAreaRef(a: Area): AreaRef {
   return { code: a.code, name_th: a.name_th, name_en: a.name_en };
 }
 
-function cap(s: string | null): string | null {
+/** Cleans untrusted text (controls, bidi, zero-width), then caps it at FREE_TEXT_MAX. */
+function cap(raw: string | null): string | null {
+  const s = cleanUntrusted(raw);
   if (s === null || s.length <= FREE_TEXT_MAX) return s;
   // Cut on a code-point boundary so no lone surrogate is left.
   let out = "";
