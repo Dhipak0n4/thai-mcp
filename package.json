@@ -24,7 +24,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
-    "test": "npm run build && node --test \"dist/**/*.test.js\"",
+    "test": "npm run build && node scripts/run-tests.mjs",
     "audit": "npm audit --omit=dev --audit-level=high",
     "prepublishOnly": "npm test",
     "build:address-data": "node scripts/build-address-data.mjs",

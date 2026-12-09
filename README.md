@@ -1,9 +1,36 @@
-# thai-mcp
+<div align="center">
 
-MCP server that lets AI agents (Claude, ChatGPT, Cursor, your own) handle Thai data correctly instead of guessing.
-[ภาษาไทย](README.th.md)
+# 🇹🇭 thai-mcp
 
-All 10 tools are read-only and fully offline: no network calls, no accounts, no secrets.
+**Thai IDs, baht text, Buddhist Era dates, PromptPay QR, addresses and holidays — for AI agents.**
+
+An [MCP](https://modelcontextprotocol.io) server that lets Claude, ChatGPT, Cursor or your own agent
+handle Thai data correctly instead of guessing.
+
+[![CI](https://github.com/Dhipak0n4/thai-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Dhipak0n4/thai-mcp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
+![10 tools](https://img.shields.io/badge/tools-10-8A2BE2)
+![Offline](https://img.shields.io/badge/network-offline-success)
+
+**English** · [ภาษาไทย](README.th.md)
+
+[Tools](#tools) · [Examples](#examples) · [Install](#install) · [Data](#data-and-attribution) · [Develop](#develop)
+
+</div>
+
+---
+
+### Why
+
+Language models are good at most things but get Thai specifics wrong: a baht amount written in words, a
+Buddhist Era year off by one, a subdistrict guessed from a half-typed address, a delivery promised on a bank
+holiday. thai-mcp gives the agent tools that answer these exactly.
+
+- 🔒 **Safe by design** — read-only, fully offline: no network calls, no accounts, no secrets
+- 🪪 **Private** — 13-digit IDs come back masked; errors never echo what you sent
+- 🧭 **Never guesses** — ambiguous addresses return candidates; missing holiday years return an error
+- 📦 **Small** — two runtime dependencies, about 140 kB packed including all address data
 
 ## Tools
 
@@ -128,6 +155,15 @@ Requires Node.js 20+.
   }
 }
 ```
+
+> **Not on npm yet.** Until it is, build from source and point the config at the built file:
+>
+> ```bash
+> git clone https://github.com/Dhipak0n4/thai-mcp.git
+> cd thai-mcp && npm ci && npm run build
+> ```
+>
+> then use `"command": "node", "args": ["/full/path/to/thai-mcp/dist/index.js"]`.
 
 Put this in Claude Desktop's `claude_desktop_config.json` or Cursor's `mcp.json`.
 `THAI_MCP_CONNECTORS` is optional; leave it out to enable all four connectors. An unknown name stops the server

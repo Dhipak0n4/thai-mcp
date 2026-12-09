@@ -1,9 +1,35 @@
-# thai-mcp
+<div align="center">
 
-MCP server ที่ให้ AI agent (Claude, ChatGPT, Cursor หรือที่เขียนเอง) จัดการข้อมูลแบบไทยได้ถูกต้อง แทนการเดา
-[English](README.md)
+# 🇹🇭 thai-mcp
 
-เครื่องมือทั้ง 10 ตัวอ่านอย่างเดียวและทำงานในเครื่องทั้งหมด: ไม่ต่อเน็ต ไม่ต้องมีบัญชี ไม่ต้องใช้รหัสลับ
+**เลขบัตรประชาชน จำนวนเงินเป็นตัวหนังสือ วันที่ พ.ศ. QR พร้อมเพย์ ที่อยู่ และวันหยุด — สำหรับ AI agent**
+
+[MCP](https://modelcontextprotocol.io) server ที่ให้ Claude, ChatGPT, Cursor หรือ agent ที่เขียนเอง
+จัดการข้อมูลแบบไทยได้ถูกต้อง แทนการเดา
+
+[![CI](https://github.com/Dhipak0n4/thai-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Dhipak0n4/thai-mcp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
+![10 tools](https://img.shields.io/badge/tools-10-8A2BE2)
+![Offline](https://img.shields.io/badge/network-offline-success)
+
+[English](README.md) · **ภาษาไทย**
+
+[เครื่องมือ](#เครื่องมือ) · [ตัวอย่าง](#ตัวอย่าง) · [ติดตั้ง](#ติดตั้ง) · [ข้อมูล](#ข้อมูลและการให้เครดิต) · [นักพัฒนา](#สำหรับนักพัฒนา)
+
+</div>
+
+---
+
+### ทำไมต้องมี
+
+AI เก่งหลายเรื่อง แต่เรื่องเฉพาะของไทยมักพลาด เช่น เขียนจำนวนเงินเป็นตัวหนังสือผิด แปลง พ.ศ. ผิดปี
+เดาตำบลจากที่อยู่ที่พิมพ์มาไม่ครบ หรือนัดส่งของตรงวันหยุดธนาคาร thai-mcp ให้เครื่องมือที่ตอบเรื่องเหล่านี้ได้ตรง
+
+- 🔒 **ปลอดภัย** — อ่านอย่างเดียว ทำงานในเครื่องทั้งหมด ไม่ต่อเน็ต ไม่ต้องมีบัญชี ไม่ต้องใช้รหัสลับ
+- 🪪 **รักษาความเป็นส่วนตัว** — เลข 13 หลักคืนแบบปิดบัง ข้อความ error ไม่สะท้อนข้อมูลที่ป้อน
+- 🧭 **ไม่เดา** — ที่อยู่กำกวมจะคืนตัวเลือกให้ถาม ปีที่ไม่มีข้อมูลวันหยุดจะแจ้ง error
+- 📦 **เล็ก** — dependency ตอนรันแค่ 2 ตัว ทั้งแพ็กเกจรวมข้อมูลที่อยู่ประมาณ 140 kB
 
 ## เครื่องมือ
 
@@ -127,6 +153,15 @@ MCP server ที่ให้ AI agent (Claude, ChatGPT, Cursor หรือท�
   }
 }
 ```
+
+> **ยังไม่ได้ขึ้น npm** ระหว่างนี้ให้ build จากซอร์สแล้วชี้ config ไปที่ไฟล์ที่ build แล้ว:
+>
+> ```bash
+> git clone https://github.com/Dhipak0n4/thai-mcp.git
+> cd thai-mcp && npm ci && npm run build
+> ```
+>
+> แล้วใช้ `"command": "node", "args": ["/path/เต็ม/ไปที่/thai-mcp/dist/index.js"]`
 
 `THAI_MCP_CONNECTORS` ใส่หรือไม่ใส่ก็ได้ ถ้าไม่ใส่จะเปิดทั้ง 4 connector ถ้าใส่ชื่อที่ไม่รู้จัก server จะหยุดพร้อมแจ้ง error
 พิมพ์ผิดจึงไม่ทำให้ปิดทุกตัวโดยไม่รู้ตัว
